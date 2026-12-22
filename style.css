@@ -877,7 +877,7 @@ kbd {
   border: 0;
   padding: 20px 8px;
   color: #f7e7cb;
-  background: radial-gradient(ellipse at 50% 70%, #526250, #253e35 80%);
+  background: #000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -887,20 +887,12 @@ kbd {
 }
 .lock-screen[hidden] { display: none; }
 .lock-screen time { font-size: 30px; font-variant-numeric: tabular-nums; letter-spacing: 2px; }
-.lock-screen strong { font-size: 14px; }
 .lock-screen span { font-size: 11px; color: #c0cdb5; }
-.lock-screen img { filter: drop-shadow(0 8px 8px #16271f66); }
 .lock-screen.waking { animation: wake-screen 650ms ease-in-out both; pointer-events: none; }
-.lock-screen.waking img { animation: wake-bear 500ms ease-out both; }
 @keyframes wake-screen {
   0% { opacity: 1; filter: brightness(.75); }
   40% { opacity: 1; filter: brightness(1.25); }
   100% { opacity: 0; transform: scale(1.12); }
-}
-@keyframes wake-bear {
-  35% { transform: translateY(-12px) rotate(-8deg); }
-  70% { transform: translateY(-4px) rotate(6deg); }
-  100% { transform: translateY(0) rotate(0); }
 }
 .save-tools { width: min(360px, 90vw); margin-top: 28px; font-size: 12px; color: #626958; }
 .save-tools summary { cursor: pointer; text-align: center; padding: 10px; }

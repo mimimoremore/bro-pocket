@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#eeeae1" />
     <meta
       name="description"
-      content="Ah bro聖誕快樂！熊仔陪你玩。"
+      content="掌上寵物遊戲機"
     />
-    <title>Ah bro聖誕快樂！</title>
+    <title>AH BRO聖誕快樂</title>
     <link rel="icon" type="image/svg+xml" href="./bear.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script defer src="./shell.js"></script>
@@ -20,7 +20,7 @@
     ></script>
   </head>
   <body>
-    <main class="playground" aria-label="Ah bro聖誕快樂！">
+    <main class="playground" aria-label="掌上寵物遊戲機">
       <section class="console-area" aria-label="掌上寵物遊戲機">
         <div class="handheld" id="handheld">
           <div class="screen-bezel">
@@ -35,10 +35,8 @@
                 tabindex="0"
                 aria-label="寵物遊戲觸控螢幕，支援點按及滑動。亦可使用下方按鈕及鍵盤。"
               ></canvas>
-              <button class="lock-screen" id="lock-screen" aria-label="喚醒熊仔，解鎖畫面" disabled>
+              <button class="lock-screen" id="lock-screen" aria-label="喚醒並解鎖畫面" disabled>
                 <time id="lock-time"></time>
-                <img src="./bear.svg" alt="" width="84" height="84" />
-                <strong>Ah bro聖誕快樂！</strong>
                 <span>點一下喚醒</span>
               </button>
               <div
@@ -48,8 +46,7 @@
                 aria-live="polite"
               >
                 <img class="boot-icon" src="./bear.svg" alt="" width="64" height="64" />
-                <strong>Ah bro聖誕快樂！</strong
-                ><span id="boot-message">小夥伴準備中…</span
+                <span id="boot-message">載入中</span
                 ><span class="boot-progress" aria-hidden="true"></span>
               </div>
             </div>
