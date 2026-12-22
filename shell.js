@@ -29,6 +29,17 @@
   window.pocketLoadError = () => fail("遊戲未能載入，請重新整理再試。");
   window.Module = {
     canvas,
+    storageError() {
+      let warning = document.getElementById("storage-warning");
+      if (!warning) {
+        warning = document.createElement("p");
+        warning.id = "storage-warning";
+        warning.setAttribute("role", "alert");
+        warning.style.cssText = "padding:12px;margin:12px;border:2px solid #a26042;background:#fff1d6;color:#492d20;text-align:center";
+        document.querySelector("main").before(warning);
+      }
+      warning.textContent = "瀏覽器未能讀寫遊戲存檔，進度可能無法保留。請允許網站儲存資料並確認儲存空間充足；暫時唔好關閉遊戲。";
+    },
     locateFile: (path) => new URL(path, document.baseURI).href,
     print: (...args) => console.log(...args),
     printErr: (...args) => console.warn(...args),
