@@ -6,11 +6,13 @@
     <meta name="theme-color" content="#eeeae1" />
     <meta
       name="description"
-      content="一部掌心大小的虛擬寵物機。照顧你的小夥伴，隨時玩一局。"
+      content="Ah bro聖誕快樂！熊仔陪你玩。"
     />
-    <title>BRO POCKET — 你嘅掌上小夥伴</title>
+    <title>Ah bro聖誕快樂！</title>
+    <link rel="icon" type="image/svg+xml" href="./bear.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script defer src="./shell.js"></script>
+    <script defer src="./backup.js"></script>
     <script
       defer
       src="./watch.js"
@@ -18,47 +20,12 @@
     ></script>
   </head>
   <body>
-    <header class="masthead">
-      <a class="wordmark" href="./" aria-label="BRO POCKET 首頁"
-        ><span class="brand-icon" aria-hidden="true"><i></i><i></i></span
-        >BRO<span class="wordmark-light">POCKET</span></a
-      >
-      <span class="edition"
-        >VIRTUAL PET CLUB <span class="edition-dot">●</span> EST. 2026</span
-      >
-    </header>
-
-    <main class="playground">
-      <section class="intro" aria-labelledby="intro-title">
-        <p class="eyebrow"><span></span> SMALL SCREEN. BIG PERSONALITY.</p>
-        <h1 id="intro-title">
-          小小夥伴。<br />日日<span class="accent">陪住你。</span>
-        </h1>
-        <p class="intro-copy">
-          食飽、練好、玩返局。<br />將一個有啲可愛嘅小世界，放喺掌心。
-        </p>
-        <div class="intro-note">
-          <span class="pixel-spark" aria-hidden="true">✳</span>
-          <p>
-            設好時間，撳 SAVE 開始。<br /><span>進度儲存喺呢個瀏覽器。</span>
-          </p>
-        </div>
-        <div class="issue-label">
-          <span>NO. 001</span><span>THE EVERYDAY COMPANION</span>
-        </div>
-      </section>
-
+    <main class="playground" aria-label="Ah bro聖誕快樂！">
       <section class="console-area" aria-label="掌上寵物遊戲機">
         <div class="handheld" id="handheld">
-          <div class="case-top">
-            <span>BP–01</span
-            ><span class="case-ridges" aria-hidden="true"></span
-            ><span>POCKET SYSTEM</span>
-          </div>
           <div class="screen-bezel">
             <div class="bezel-top">
-              <span class="power-led" id="power-led"></span><span>POWER</span
-              ><span class="screen-label">FULL COLOR · TOUCH</span>
+              <span class="power-led" id="power-led" aria-label="電源"></span>
             </div>
             <div class="display">
               <canvas
@@ -68,21 +35,23 @@
                 tabindex="0"
                 aria-label="寵物遊戲觸控螢幕，支援點按及滑動。亦可使用下方按鈕及鍵盤。"
               ></canvas>
+              <button class="lock-screen" id="lock-screen" aria-label="喚醒熊仔，解鎖畫面" disabled>
+                <time id="lock-time"></time>
+                <img src="./bear.svg" alt="" width="84" height="84" />
+                <strong>Ah bro聖誕快樂！</strong>
+                <span>點一下喚醒</span>
+              </button>
               <div
                 class="boot-screen"
                 id="boot-screen"
                 role="status"
                 aria-live="polite"
               >
-                <div class="boot-icon" aria-hidden="true">b.</div>
-                <strong>BRO POCKET</strong
+                <img class="boot-icon" src="./bear.svg" alt="" width="64" height="64" />
+                <strong>Ah bro聖誕快樂！</strong
                 ><span id="boot-message">小夥伴準備中…</span
                 ><span class="boot-progress" aria-hidden="true"></span>
               </div>
-            </div>
-            <div class="bezel-bottom">
-              <span>BRO <b>POCKET</b></span
-              ><span class="bezel-star" aria-hidden="true">✦</span>
             </div>
           </div>
 
@@ -153,6 +122,7 @@
 
           <div class="lower-controls">
             <div class="utility-buttons">
+              <div><button id="lock" aria-label="鎖定畫面" title="鎖定畫面" disabled></button><span>LOCK</span></div>
               <div>
                 <button
                   data-button="7"
@@ -175,8 +145,8 @@
             <button
               class="shake-button"
               id="shake"
-              aria-label="搖一搖，可長按，空白鍵或 S 鍵"
-              title="搖一搖 · 按住 Space / S"
+              aria-label="Shake Pro 專用：按住搖動，空白鍵或 S 鍵"
+              title="只限 Shake Pro 小遊戲 · 按住 Space / S"
               disabled
             >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -197,35 +167,16 @@
               <i></i><i></i><i></i><i></i><i></i>
             </div>
           </div>
-          <span class="case-bottom" aria-hidden="true"
-            >A LITTLE WORLD IN YOUR HANDS</span
-          >
         </div>
-        <p class="play-hint">
-          <span aria-hidden="true">↗</span> 直接點按螢幕 · 滑動探索 · 按住 SHAKE
-          搖一搖
-        </p>
+        <details class="save-tools">
+          <summary>存檔 / 備份</summary>
+          <p>進度只儲喺呢個瀏覽器。無痕模式關閉後可能清除，離開前請下載備份。</p>
+          <div><button id="export-save" disabled>下載備份</button> <button id="import-save" disabled>還原存檔</button></div>
+          <input id="save-file" type="file" accept=".json,application/json" hidden />
+          <p id="backup-status" role="status" aria-live="polite"></p>
+        </details>
       </section>
     </main>
 
-    <footer class="footer">
-      <span>TAKE A LITTLE BREAK.</span>
-      <details class="keyboard-help">
-        <summary>鍵盤玩法 <span aria-hidden="true">↗</span></summary>
-        <div>
-          <p><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 方向控制</p>
-          <p>
-            <kbd>Enter</kbd> / <kbd>X</kbd> 確認　<kbd>Esc</kbd> /
-            <kbd>Z</kbd> 返回
-          </p>
-          <p>
-            <kbd>M</kbd> 選單　<kbd>H</kbd> 主頁　<kbd>Space</kbd> /
-            <kbd>S</kbd> 搖一搖
-          </p>
-          <p>可直接點按或拖動螢幕，操作遊戲內按鈕。</p>
-        </div>
-      </details>
-      <span class="footer-right">MADE FOR YOUR EVERYDAY.</span>
-    </footer>
   </body>
 </html>

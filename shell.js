@@ -5,6 +5,11 @@
   const bootMessage = document.getElementById("boot-message");
   const handheld = document.getElementById("handheld");
   const shakeButton = document.getElementById("shake");
+  const lockButton = document.getElementById("lock");
+  const lockScreen = document.getElementById("lock-screen");
+  let locked = true;
+  let waking = false;
+  let wakeTimer = null;
   const buttons = [...document.querySelectorAll("[data-button]")];
   let ready = false;
   let activePointer = null;
@@ -20,6 +25,9 @@
       button.disabled = true;
     });
     shakeButton.disabled = true;
+    lockButton.disabled = true;
+    lockScreen.disabled = true;
+    window.clearTimeout(wakeTimer);
     document.getElementById("power-led").classList.remove("on");
     boot.classList.remove("ready");
     boot.classList.add("error");
@@ -29,7 +37,12 @@
   window.pocketLoadError = () => fail("遊戲未能載入，請重新整理再試。");
   window.Module = {
     canvas,
+    storageErrorCount: 0,
+    sleepChanged(sleeping) {
+      if (sleeping) showLock();
+    },
     storageError() {
+      this.storageErrorCount++;
       let warning = document.getElementById("storage-warning");
       if (!warning) {
         warning = document.createElement("p");
@@ -52,8 +65,56 @@
         button.disabled = false;
       });
       shakeButton.disabled = false;
+      lockButton.disabled = false;
+      lockScreen.disabled = false;
+      showLock();
+      window.dispatchEvent(new Event("pocket-ready"));
     },
   };
+
+  function showLock() {
+    releaseInputs();
+    window.clearTimeout(wakeTimer);
+    waking = false;
+    locked = true;
+    lockScreen.hidden = false;
+    lockScreen.classList.remove("waking");
+    canvas.inert = true;
+    document.getElementById("power-led").classList.remove("on");
+    updateClock();
+  }
+  function updateClock() {
+    document.getElementById("lock-time").textContent = new Date().toLocaleTimeString("zh-HK", {hour: "2-digit", minute: "2-digit", hour12: false});
+  }
+  updateClock();
+  window.setInterval(updateClock, 10000);
+  function wake() {
+    if (!ready || !locked || waking) return;
+    waking = true;
+    Module._wakeScreen?.();
+    lockScreen.classList.add("waking");
+    document.getElementById("power-led").classList.add("on");
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+    wakeTimer = window.setTimeout(() => {
+      locked = false;
+      waking = false;
+      lockScreen.hidden = true;
+      canvas.inert = false;
+      canvas.focus({preventScroll: true});
+    }, delay);
+  }
+  lockScreen.addEventListener("click", wake);
+  lockButton.addEventListener("click", () => {
+    if (!ready) return;
+    if (locked) return wake();
+    releaseInputs();
+    if (Module._lockScreen?.()) {
+      showLock();
+      lockScreen.focus({preventScroll: true});
+    } else {
+      lockButton.title = "完成目前遊戲／設定後先可以鎖屏";
+    }
+  });
 
   function point(event) {
     const rect = canvas.getBoundingClientRect();
@@ -89,6 +150,7 @@
   canvas.addEventListener("pointerdown", (event) => {
     if (
       !ready ||
+      locked ||
       activePointer !== null ||
       (event.pointerType === "mouse" && event.button !== 0)
     )
@@ -118,6 +180,7 @@
   });
 
   function action(id) {
+    if (locked) return wake();
     if (ready && typeof Module._button === "function") Module._button(id);
   }
   buttons.forEach((button) =>
@@ -127,10 +190,10 @@
   );
 
   function pulseShake() {
-    if (ready && typeof Module._motion === "function") Module._motion(2.8);
+    if (ready && !locked && typeof Module._motion === "function") Module._motion(2.8);
   }
   function startShaking(source) {
-    if (!ready || shakeSources.has(source)) return;
+    if (!ready || locked || shakeSources.has(source)) return;
     shakeSources.add(source);
     if (shakeTimer !== null) return;
     pulseShake();
@@ -197,7 +260,9 @@
     )
       return;
     if (event.code === "Space" || event.code === "KeyS") {
+      if (event.code === "Space" && event.target.closest("button, summary, a")) return;
       event.preventDefault();
+      if (locked) return wake();
       startShaking(event.code);
       return;
     }
