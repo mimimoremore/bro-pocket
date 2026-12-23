@@ -9,7 +9,9 @@
 
 ## Updating while playing
 
-Publishing does not forcibly reload an already-open game. Finish the current game/reward, download a backup, close other game tabs and installed-app windows, then refresh. The new client pauses if another tab changes the Main save; it allows exporting the current stored data without checkpointing stale in-memory data.
+Publishing does not forcibly reload an already-open game. Finish games and rewards and close other game windows. In Refresh, choose 備份並更新 to request a Main JSON download. Verify the file yourself, then select 已備份，重新整理. Cancel to stay on the page. Download a fresh backup if you play more before updating.
+
+A storage notification alone no longer freezes the game. If the actual Main save differs, this window stops saving and disables import and refresh. Stop playing, use 存檔 / 備份 to export the current stored data without checkpointing stale progress, and reopen the game.
 
 Already-running legacy clients cannot be retroactively locked. Do not play old and new versions concurrently: legacy tabs can still overwrite shared progress from stale memory. The new guard reduces this risk; it does not make old clients multi-tab safe.
 

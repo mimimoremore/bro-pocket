@@ -85,12 +85,12 @@
   });
   window.addEventListener("pocket-storage-conflict", () => {
     updateButtons();
-    say("其他分頁已改動存檔，只可下載瀏覽器現有存檔，唔會寫入此頁進度。");
+    say("存檔已變更，只可下載瀏覽器現有存檔，唔會寫入此頁進度。");
   });
   updateButtons();
 
-  exportButton.addEventListener("click", () => {
-    if (!ready || busy || window.Module.restoringSave) return;
+  function downloadBackup() {
+    if (!ready || busy || window.Module.restoringSave) throw new Error("備份未準備好。");
     busy = true;
     updateButtons();
     let url;
@@ -117,8 +117,10 @@
       say(window.Module.storageConflict
         ? "已請求下載瀏覽器現有存檔，未寫入此頁進度。請確認備份後關閉其他分頁，再用瀏覽器重新載入。"
         : "已請求下載 JSON 存檔；請確認檔案已儲存，並妥善保管。");
+      return true;
     } catch (error) {
       storageFailure(`未能匯出存檔。${error instanceof Error ? error.message : ""}`);
+      throw error;
     } finally {
       link?.remove();
       // Give the browser time to start consuming the download URL.
@@ -126,6 +128,11 @@
       busy = false;
       updateButtons();
     }
+  }
+  window.pocketDownloadBackup = downloadBackup;
+  window.pocketBackupBusy = () => busy;
+  exportButton.addEventListener("click", () => {
+    try { downloadBackup(); } catch (_) { /* The exporter reports the error. */ }
   });
 
   importButton.addEventListener("click", () => {
@@ -143,7 +150,7 @@
     try {
       if (file.size > MAX_BYTES) throw new Error("檔案不可超過 1 MB。");
       const text = await file.text();
-      if (window.Module.storageConflict) throw new Error("其他分頁已改動存檔，請先重新載入。");
+      if (window.Module.storageConflict) throw new Error("存檔已變更，請先重新載入。");
       if (encoder.encode(text).length > MAX_BYTES) throw new Error("檔案不可超過 1 MB。");
       const save = JSON.parse(text);
       if (!isRecord(save) || save.format !== FORMAT || save.version !== VERSION) {
@@ -173,7 +180,7 @@
       // Another tab may write while the native confirmation dialog is open,
       // before its storage event can be delivered here.
       if (window.Module.storageConflict || window.Module.storageCanWrite?.() === false) {
-        say("其他分頁已改動存檔，未有匯入。請先備份，關閉其他分頁，再用瀏覽器重新載入。");
+        say("存檔已變更，未有匯入。請先備份，關閉其他分頁，再用瀏覽器重新載入。");
         busy = false;
         fileInput.value = "";
         updateButtons();
