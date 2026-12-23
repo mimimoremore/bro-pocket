@@ -17,8 +17,8 @@
   const numberBytes = { c: 1, C: 1, s: 2, S: 2, i: 4, I: 4, l: 8, L: 8, f: 4, d: 8 };
 
   function updateButtons() {
-    exportButton.disabled = importButton.disabled =
-      !ready || busy || !!window.Module?.restoringSave;
+    exportButton.disabled = !ready || busy || !!window.Module?.restoringSave;
+    importButton.disabled = exportButton.disabled || !!window.Module?.storageConflict;
   }
 
   function say(message) {
@@ -83,6 +83,10 @@
     ready = typeof window.Module?._checkpoint === "function";
     updateButtons();
   });
+  window.addEventListener("pocket-storage-conflict", () => {
+    updateButtons();
+    say("其他分頁已改動存檔，只可下載瀏覽器現有存檔，唔會寫入此頁進度。");
+  });
   updateButtons();
 
   exportButton.addEventListener("click", () => {
@@ -95,7 +99,7 @@
       // The shell increments this counter even when Preferences catches an error.
       const errorsBefore = window.Module.storageErrorCount;
       if (!Number.isSafeInteger(errorsBefore)) throw new Error("儲存狀態未能確認。");
-      window.Module._checkpoint();
+      if (!window.Module.storageConflict) window.Module._checkpoint();
       if (window.Module.storageErrorCount !== errorsBefore) {
         throw new Error("最新進度未能儲存，未有匯出。");
       }
@@ -110,7 +114,9 @@
       link.hidden = true;
       document.body.append(link);
       link.click();
-      say("已請求下載 JSON 存檔；請確認檔案已儲存，並妥善保管。");
+      say(window.Module.storageConflict
+        ? "已請求下載瀏覽器現有存檔，未寫入此頁進度。請確認備份後關閉其他分頁，再用瀏覽器重新載入。"
+        : "已請求下載 JSON 存檔；請確認檔案已儲存，並妥善保管。");
     } catch (error) {
       storageFailure(`未能匯出存檔。${error instanceof Error ? error.message : ""}`);
     } finally {
@@ -123,20 +129,21 @@
   });
 
   importButton.addEventListener("click", () => {
-    if (!ready || busy || window.Module.restoringSave) return;
+    if (!ready || busy || window.Module.restoringSave || window.Module.storageConflict) return;
     fileInput.value = "";
     fileInput.click();
   });
 
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];
-    if (!file || !ready || busy || window.Module.restoringSave) return;
+    if (!file || !ready || busy || window.Module.restoringSave || window.Module.storageConflict) return;
     busy = true;
     updateButtons();
     let data;
     try {
       if (file.size > MAX_BYTES) throw new Error("檔案不可超過 1 MB。");
       const text = await file.text();
+      if (window.Module.storageConflict) throw new Error("其他分頁已改動存檔，請先重新載入。");
       if (encoder.encode(text).length > MAX_BYTES) throw new Error("檔案不可超過 1 MB。");
       const save = JSON.parse(text);
       if (!isRecord(save) || save.format !== FORMAT || save.version !== VERSION) {
@@ -163,6 +170,15 @@
     let previous;
     let replacing = false;
     try {
+      // Another tab may write while the native confirmation dialog is open,
+      // before its storage event can be delivered here.
+      if (window.Module.storageConflict || window.Module.storageCanWrite?.() === false) {
+        say("其他分頁已改動存檔，未有匯入。請先備份，關閉其他分頁，再用瀏覽器重新載入。");
+        busy = false;
+        fileInput.value = "";
+        updateButtons();
+        return;
+      }
       storage = window.localStorage;
       previous = snapshot(storage);
       // Runtime frames and pagehide checkpoints must honor this until reload.

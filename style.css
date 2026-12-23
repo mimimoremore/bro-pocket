@@ -899,6 +899,8 @@ kbd {
 .save-tools p { line-height: 1.8; }
 .save-tools > div { display: flex; gap: 10px; }
 .save-tools button { flex: 1; padding: 10px; border: 1px solid #b4b9a5; border-radius: 8px; background: #f6f4eb; color: #384632; }
+.refresh-tools p { text-align: center; }
+.refresh-tools #refresh-page { border: 0; border-radius: 0; background: transparent; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

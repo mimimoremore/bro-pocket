@@ -38,11 +38,20 @@
   window.Module = {
     canvas,
     storageErrorCount: 0,
+    storageConflict: false,
+    storageConflictNotice() {
+      this.storageConflict = true;
+      // Never send an input back into WASM during a failed write.
+      ready = false;
+      fail("其他分頁已改動存檔，遊戲已暫停。請先備份，關閉其他遊戲分頁，再用瀏覽器重新載入。");
+      window.dispatchEvent(new Event("pocket-storage-conflict"));
+    },
     sleepChanged(sleeping) {
       if (sleeping) showLock();
     },
     storageError() {
       this.storageErrorCount++;
+      if (this.storageConflict) return;
       let warning = document.getElementById("storage-warning");
       if (!warning) {
         warning = document.createElement("p");
@@ -53,11 +62,21 @@
       }
       warning.textContent = "瀏覽器未能讀寫遊戲存檔，進度可能無法保留。請允許網站儲存資料並確認儲存空間充足；暫時唔好關閉遊戲。";
     },
-    locateFile: (path) => new URL(path, document.baseURI).href,
+    locateFile: (path) => {
+      const url = new URL(path, document.baseURI);
+      // Cached legacy HTML can still fetch the new, unversioned shell.
+      const build = document.querySelector('meta[name="pocket-build"]')?.content;
+      if (build) url.searchParams.set("v", build);
+      return url.href;
+    },
     print: (...args) => console.log(...args),
     printErr: (...args) => console.warn(...args),
     onAbort: () => fail("遊戲暫時未能啟動，請重新整理再試。"),
     onRuntimeInitialized() {
+      if (this.storageConflict) {
+        window.dispatchEvent(new Event("pocket-ready"));
+        return;
+      }
       ready = true;
       boot.classList.add("ready");
       document.getElementById("power-led").classList.add("on");
@@ -71,6 +90,14 @@
       window.dispatchEvent(new Event("pocket-ready"));
     },
   };
+
+  // Storage events are only sent to other documents. Never let an older
+  // in-memory session checkpoint over the new save, even when it is hidden.
+  window.addEventListener("storage", (event) => {
+    if (Module.storageConflict || event.storageArea !== window.localStorage) return;
+    if (event.key === null || event.key === "watchio:device-id" ||
+        event.key.startsWith("watchio:nvs:")) Module.storageConflictNotice();
+  });
 
   function showLock() {
     releaseInputs();

@@ -9,6 +9,7 @@
       content="聖誕快樂"
     />
     <title>AH BRO</title>
+    <meta name="pocket-build" content="7494aa17a015a27e" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_HK" />
     <meta property="og:title" content="AH BRO" />
@@ -26,12 +27,13 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./style.css" />
-    <script defer src="./shell.js"></script>
-    <script defer src="./backup.js"></script>
+    <link rel="stylesheet" href="./style.css?v=7494aa17a015a27e" />
+    <script defer src="./shell.js?v=7494aa17a015a27e"></script>
+    <script defer src="./backup.js?v=7494aa17a015a27e"></script>
+    <script defer src="./refresh.js?v=7494aa17a015a27e"></script>
     <script
       defer
-      src="./watch.js"
+      src="./watch.js?v=7494aa17a015a27e"
       onerror="window.pocketLoadError && window.pocketLoadError()"
     ></script>
   </head>
@@ -187,6 +189,12 @@
           <div><button id="export-save" disabled>下載備份</button> <button id="import-save" disabled>還原存檔</button></div>
           <input id="save-file" type="file" accept=".json,application/json" hidden />
           <p id="backup-status" role="status" aria-live="polite"></p>
+        </details>
+        <details class="save-tools refresh-tools">
+          <summary>Refresh / 更新<span id="refresh-notice" aria-live="polite"></span></summary>
+          <p id="refresh-status" role="status" aria-live="polite">自動檢查新版本；唔會中途自動刷新。</p>
+          <p>更新前，請先下載備份，並關閉其他遊戲分頁。</p>
+          <p><button id="refresh-page" disabled>儲存並重新整理 ↻</button></p>
         </details>
       </section>
     </main>
